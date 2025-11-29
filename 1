@@ -1,0 +1,78 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// estrutura que representa uma sala da mansão
+typedef struct sala {
+    char nome[50];     // nome da sala
+    struct sala *esq;  // ponteiro para a sala da esquerda
+    struct sala *dir;  // ponteiro para a sala da direita
+} Sala;
+
+// função que cria uma sala nova
+Sala* criarSala(char nome[]) {
+    Sala *s = (Sala*) malloc(sizeof(Sala)); // aloca memória
+    strcpy(s->nome, nome); // coloca o nome na sala
+    s->esq = NULL; // sem caminho ainda
+    s->dir = NULL;
+    return s; // devolve a sala criada
+}
+
+// função que deixa o jogador explorar as salas
+void explorar(Sala *s) {
+    char op;
+
+    while (s != NULL) { // continua enquanto existir sala
+        printf("\nVocê está em: %s\n", s->nome);
+
+        // se não tiver caminhos, acabou
+        if (s->esq == NULL && s->dir == NULL) {
+            printf("Fim. Não há mais caminhos.\n");
+            return;
+        }
+
+        // opções para o jogador
+        printf("e - esquerda\n");
+        printf("d - direita\n");
+        printf("s - sair\n");
+        printf("Escolha: ");
+        scanf(" %c", &op);
+
+        // verifica a escolha
+        if (op == 'e') {
+            if (s->esq != NULL) s = s->esq; // vai para a esquerda
+            else printf("Sem caminho à esquerda.\n");
+        }
+        else if (op == 'd') {
+            if (s->dir != NULL) s = s->dir; // vai para a direita
+            else printf("Sem caminho à direita.\n");
+        }
+        else if (op == 's') {
+            printf("Saindo...\n");
+            return; // para a exploração
+        }
+        else {
+            printf("Opção inválida.\n");
+        }
+    }
+}
+
+int main() {
+
+    // criando a sala principal
+    Sala *hall = criarSala("Hall de Entrada");
+
+    // criando o resto das salas manualmente
+    hall->esq = criarSala("Sala de Estar");
+    hall->dir = criarSala("Cozinha");
+
+    hall->esq->esq = criarSala("Biblioteca");
+    hall->esq->dir = criarSala("Jardim");
+    hall->dir->esq = criarSala("Despensa");
+    hall->dir->dir = criarSala("Sala de Jantar");
+
+    // começa a exploração
+    explorar(hall);
+
+    return 0;
+}
